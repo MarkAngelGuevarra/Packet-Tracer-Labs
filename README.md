@@ -53,7 +53,7 @@ Through these fully configured `.pkt` and `.pka` labs, as well as a documented V
 - **Logging & Time**: Syslog and NTP configurations.
 
 ### 6️⃣ Capture the Flag (CTF)
-*Challenge-based labs on network troubleshooting, device access and recovery.*
+*Challenges I designed and solved in Cisco Packet Tracer, covering network troubleshooting, device access and recovery.*
 
 | Challenge | Objective |
 |---|---|
