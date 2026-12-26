@@ -52,6 +52,15 @@ Through these fully configured `.pkt` and `.pka` labs, as well as a documented V
 - **Services**: DHCPv4, DNS.
 - **Logging & Time**: Syslog and NTP configurations.
 
+### 6️⃣ Capture the Flag (CTF)
+*Challenge-based labs on network troubleshooting, device access and recovery.*
+
+| Challenge | Objective |
+|---|---|
+| [Router Password Recovery](6_Capture_the_Flag/Capture%20the%20Flag%20-%20Router%20Password%20Recovery.pka) | Use console access to recover a router whose enable secret was lost, then retrieve the flag. |
+| [Undocumented Router Investigation](6_Capture_the_Flag/Capture%20the%20Flag%20-%20Undocumented%20Router%20Investigation.pka) | Gain access to a router that was left without documentation and find the flag hidden on it. |
+| [VLAN and Routing Repair](6_Capture_the_Flag/Capture%20the%20Flag%20-%20VLAN%20and%20Routing%20Repair.pka) | Correct VLAN, IP addressing and routing errors in a small office network to restore connectivity. |
+
 ---
 
 ## Labs added in December 2026
