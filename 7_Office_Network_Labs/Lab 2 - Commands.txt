@@ -1,0 +1,373 @@
+LAB 2 COMMANDS
+Practice passwords only. Never use them on real equipment.
+For each device: open the CLI tab, answer no to the setup question, then paste its block.
+
+!============================================================
+! EDGE-R1
+!============================================================
+enable
+configure terminal
+hostname EDGE-R1
+no ip domain-lookup
+service password-encryption
+service timestamps log datetime msec
+enable secret LabEnable#1
+username netadmin privilege 15 secret LabAdmin#1
+ip domain-name office.lan
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+banner motd #Authorized staff only. Activity is logged.#
+line con 0
+ login local
+ logging synchronous
+ exec-timeout 10 0
+exit
+ip access-list extended GUEST-IN
+ remark Guests may get an IP address
+ permit udp any eq bootpc any eq bootps
+ remark Guests may not reach any private network
+ deny ip any 10.0.0.0 0.255.255.255
+ deny ip any 172.16.0.0 0.15.255.255
+ deny ip any 192.168.0.0 0.0.255.255
+ remark Everything else is the internet
+ permit ip 192.168.40.0 0.0.0.255 any
+exit
+interface GigabitEthernet0/0
+ description Trunk to SW1
+ no shutdown
+exit
+interface GigabitEthernet0/0.10
+ description Gateway STAFF
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+exit
+interface GigabitEthernet0/0.30
+ description Gateway SERVERS
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip nat inside
+exit
+interface GigabitEthernet0/0.40
+ description Gateway GUEST
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+ ip nat inside
+ ip access-group GUEST-IN in
+exit
+interface GigabitEthernet0/0.99
+ description Gateway MGMT
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+ ip nat inside
+exit
+interface GigabitEthernet0/1
+ description Unused
+ shutdown
+exit
+interface GigabitEthernet0/2
+ description Internet link to ISP
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.40.1 192.168.40.20
+ip dhcp pool STAFF
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.10
+exit
+ip dhcp pool GUEST
+ network 192.168.40.0 255.255.255.0
+ default-router 192.168.40.1
+ dns-server 198.51.100.10
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+access-list 1 remark Inside networks allowed to use the internet
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+access-list 10 remark SSH only from the management VLAN
+access-list 10 permit 192.168.99.0 0.0.0.255
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 10 0
+exit
+line vty 5 15
+ login local
+ transport input ssh
+ access-class 10 in
+exit
+end
+write memory
+
+!============================================================
+! SW1
+!============================================================
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+service password-encryption
+service timestamps log datetime msec
+enable secret LabEnable#1
+username netadmin privilege 15 secret LabAdmin#1
+ip domain-name office.lan
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+banner motd #Authorized staff only. Activity is logged.#
+line con 0
+ login local
+ logging synchronous
+ exec-timeout 10 0
+exit
+vlan 10
+ name STAFF
+exit
+vlan 30
+ name SERVERS
+exit
+vlan 40
+ name GUEST
+exit
+vlan 99
+ name MGMT
+exit
+vlan 999
+ name PARKED
+exit
+interface GigabitEthernet0/1
+ description Trunk to EDGE-R1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,30,40,99
+ switchport nonegotiate
+ no shutdown
+exit
+interface GigabitEthernet0/2
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/1
+ description PC-STAFF1
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/2
+ description SRV-FILES
+ switchport mode access
+ switchport access vlan 30
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/3
+ description PC-ADMIN
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/4
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/5
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/6
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/7
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/8
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/9
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/10
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/11
+ description AP-STAFF
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/12
+ description AP-GUEST
+ switchport mode access
+ switchport access vlan 40
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/13
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/14
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/15
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/16
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/17
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/18
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/19
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/20
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/21
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/22
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/23
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface FastEthernet0/24
+ description Unused - parked
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+interface Vlan1
+ shutdown
+exit
+interface Vlan99
+ description Switch management
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+access-list 10 remark SSH only from the management VLAN
+access-list 10 permit 192.168.99.0 0.0.0.255
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 10 0
+exit
+line vty 5 15
+ login local
+ transport input ssh
+ access-class 10 in
+exit
+end
+write memory
+
+!============================================================
+! ISP
+!============================================================
+enable
+configure terminal
+hostname ISP
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description To customer office
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description Public web server
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+exit
+end
+write memory
+
+=============================================================
+PCs and servers (set in Desktop > IP Configuration)
+  PC-STAFF1, both staff laptops, guest laptop, guest phone   DHCP
+  PC-ADMIN     192.168.99.10 /24   gateway 192.168.99.1    DNS 192.168.30.10
+  SRV-FILES    192.168.30.10 /24   gateway 192.168.30.1    DNS 192.168.30.10
+  WEB-PUBLIC   198.51.100.10 /24   gateway 198.51.100.1    DNS 198.51.100.10
+DNS records on SRV-FILES: files.office.lan = 192.168.30.10, www.example.com = 198.51.100.10
+DNS record on WEB-PUBLIC: www.example.com = 198.51.100.10
+Access points (Config > Port 1), both WPA2-PSK with AES
+  AP-STAFF   SSID Office-Staff   passphrase StaffWiFi#2026   channel 1
+  AP-GUEST   SSID Office-Guest   passphrase Welcome2026      channel 6
